@@ -20,3 +20,6 @@ Thumbs.db
 .idea/
 .vscode/
 .pytest_cache/
+
+# Generated project data
+data/
