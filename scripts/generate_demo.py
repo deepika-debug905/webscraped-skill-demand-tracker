@@ -1,93 +1,93 @@
+"""
+End-to-end pipeline runner: mock server -> scraper -> ETL -> analytics -> predictor.
+
+Run:  python scripts/generate_demo.py
+"""
+
 import os
 import sys
 import time
 import threading
 import socketserver
 import urllib.request
-import urllib.error
 
-# Ensure scripts directory is in python path
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
-from mock_job_server import MockJobBoardHandler, PORT
-from scraper import scrape_job_board, DB_PATH, SCHEMA_PATH
+from mock_job_server import MockJobBoardHandler, PORT, JOB_POOL
+from scraper import scrape_job_board, DB_PATH
 from data_cleaning import run_cleaning_pipeline
 
+
 def start_server_in_thread():
-    """Starts the mock HTTP server in a background daemon thread."""
     class ReusableTCPServer(socketserver.TCPServer):
         allow_reuse_address = True
-        
+
     try:
         httpd = ReusableTCPServer(("", PORT), MockJobBoardHandler)
-        server_thread = threading.Thread(target=httpd.serve_forever, daemon=True)
-        server_thread.start()
-        print(f"[Demo] Background Mock Job Server started on port {PORT}.")
+        threading.Thread(target=httpd.serve_forever, daemon=True).start()
+        print(f"[Demo] Mock job server on port {PORT} "
+              f"({len(JOB_POOL)} listings).")
         return httpd
     except Exception as e:
         print(f"[Demo Error] Could not start mock server on port {PORT}: {e}")
-        print("[Demo Error] Check if another process is using port 8080.")
         sys.exit(1)
+
 
 def main():
-    print("=====================================================================")
-    print("        JOB MARKET & SKILL DEMAND PREDICTOR: PIPELINE DEMO           ")
-    print("=====================================================================")
-    print("This script will execute the entire ETL pipeline end-to-end:")
-    print("1. Start a local HTTP server serving mock job pages.")
-    print("2. Scrape paginated listings using automated delays & custom headers.")
-    print("3. Stage raw crawled jobs in a local SQLite database.")
-    print("4. Clean descriptions, parse salaries/experience/skills using Regex.")
-    print("5. Normalize and store data in 3NF relational tables.")
-    print("6. Train a Multiple Linear Regression model in pure Python.")
-    print("7. Export metrics and model weights for the interactive portfolio dashboard.")
-    print("=====================================================================\n")
+    print("=" * 70)
+    print("   MARKET INTELLIGENCE — END-TO-END PIPELINE DEMO")
+    print("=" * 70)
+    print("1. Start mock job portal (paginated HTML listings)")
+    print("2. Scrape -> data/raw/jobs_raw_*.csv + staged_jobs table")
+    print("3. ETL: dedupe, parse salary/experience/skills, validate, load")
+    print("4. Run SQL analytics pack -> data/reports/sql/*.csv")
+    print("5. Train salary predictor -> database/salary_model.json")
+    print("=" * 70)
 
-    # Start mock server
     httpd = start_server_in_thread()
-    time.sleep(1)  # Give the server a second to initialize
-
-    # Test server connectivity
+    time.sleep(1)
     try:
-        urllib.request.urlopen(f"http://localhost:{PORT}/jobs")
-        print("[Demo] Connection test to mock server succeeded.")
+        urllib.request.urlopen(f"http://localhost:{PORT}/health", timeout=5)
+        print("[Demo] Mock server reachable.")
     except Exception as e:
-        print(f"[Demo Error] Failed to connect to mock server: {e}")
+        print(f"[Demo Error] Cannot reach mock server: {e}")
         httpd.shutdown()
         sys.exit(1)
 
     try:
-        # Run scraper
-        total_staged = scrape_job_board()
-        
-        if total_staged > 0:
-            # Run cleaning pipeline
+        staged = scrape_job_board()
+        if staged > 0:
             run_cleaning_pipeline()
-            
-            print("\n=====================================================================")
-            print("                       DEMO RUN COMPLETED                            ")
-            print("=====================================================================")
-            print(f" SQLite Database generated at: {DB_PATH}")
-            print(f" Dashboard Data written to: dashboard/dashboard_data.json")
-            print(f" Trained ML model weights written to: database/salary_model.json")
-            print("\nTo view the full-stack interactive web application:")
-            print("1. Install requirements if you haven't already:")
-            print("   pip install -r requirements.txt")
-            print("2. Start the FastAPI API server:")
-            print("   uvicorn scripts.api_server:app --reload --port 8000")
-            print("3. Open your browser and navigate to:")
-            print("   http://localhost:8000")
-            print("   (This runs the dashboard, dynamic filters, job explorer, and SQL playground!)")
-            print("=====================================================================")
-        else:
-            print("[Demo Error] Scraper finished but no jobs were staged. ETL cancelled.")
 
-    except Exception as e:
-        print(f"[Demo Error] Pipeline execution failed: {e}")
+            # SQL analytics pack
+            try:
+                from run_analytics import main as run_sql_pack
+                run_sql_pack()
+            except Exception as e:
+                print(f"[Demo Warning] SQL analytics failed: {e}")
+
+            # Salary model
+            try:
+                from salary_predictor import train_predictor
+                train_predictor()
+            except Exception as e:
+                print(f"[Demo Warning] Predictor training failed: {e}")
+
+            print("\n" + "=" * 70)
+            print(" DEMO COMPLETE")
+            print(f"  DB:        {DB_PATH}")
+            print("  Raw CSV:   data/raw/jobs_raw_*.csv")
+            print("  Clean CSV: data/processed/jobs_cleaned_latest.csv")
+            print("  Reports:   data/reports/")
+            print("\n  Dashboard:  python scripts/api_server.py  ->  http://localhost:8000")
+            print("  Notebook:  analysis/EDA.ipynb")
+            print("=" * 70)
+        else:
+            print("[Demo Error] Scraper staged 0 jobs.")
     finally:
-        print("[Demo] Shutting down mock job server...")
         httpd.shutdown()
-        print("[Demo] Server stopped. Exit.")
+        print("[Demo] Mock server stopped.")
+
 
 if __name__ == "__main__":
     main()
