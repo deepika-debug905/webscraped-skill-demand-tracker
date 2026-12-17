@@ -3,12 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Job Market & Skill Demand Predictor | Full-Stack Insights</title>
-    <!-- Google Fonts: Outfit -->
+    <title>Market Intelligence — Job Market & Skill Demand Predictor</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Chart.js CDN -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         :root {
@@ -17,1230 +15,476 @@
             --card-border: rgba(255, 255, 255, 0.08);
             --text-primary: #f3f4f6;
             --text-secondary: #9ca3af;
-            --primary-glow: rgba(59, 130, 246, 0.5);
             --accent-blue: #3b82f6;
             --accent-purple: #8b5cf6;
             --accent-green: #10b981;
             --accent-orange: #f59e0b;
             --accent-pink: #ec4899;
+            --accent-cyan: #06b6d4;
         }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
+        * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
             font-family: 'Outfit', sans-serif;
             background-color: var(--bg-color);
             color: var(--text-primary);
             min-height: 100vh;
-            padding: 40px 20px;
-            overflow-x: hidden;
-            background-image: 
-                radial-gradient(circle at 10% 20%, rgba(59, 130, 246, 0.1) 0%, transparent 40%),
-                radial-gradient(circle at 90% 80%, rgba(139, 92, 246, 0.1) 0%, transparent 40%);
+            padding: 32px 20px;
+            background-image:
+                radial-gradient(circle at 10% 20%, rgba(59,130,246,.1) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(139,92,246,.1) 0%, transparent 40%);
         }
+        .container { max-width: 1280px; margin: 0 auto; }
 
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-
-        /* Header section */
         header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 25px;
-            border-bottom: 1px solid var(--card-border);
-            padding-bottom: 20px;
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 22px; border-bottom: 1px solid var(--card-border); padding-bottom: 18px;
         }
-
         .header-title h1 {
-            font-size: 2.2rem;
-            font-weight: 800;
+            font-size: 2rem; font-weight: 800; letter-spacing: -0.5px;
             background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            letter-spacing: -0.5px;
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
         }
-
-        .header-title p {
-            color: var(--text-secondary);
-            font-size: 1rem;
-            margin-top: 5px;
-        }
-
-        .actions {
-            display: flex;
-            gap: 15px;
-        }
+        .header-title p { color: var(--text-secondary); font-size: .95rem; margin-top: 4px; }
+        .actions { display: flex; gap: 10px; flex-wrap: wrap; }
 
         .btn {
             font-family: 'Outfit', sans-serif;
-            background: var(--card-bg);
-            border: 1px solid var(--card-border);
-            color: var(--text-primary);
-            padding: 10px 20px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: 500;
-            font-size: 0.9rem;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            user-select: none;
+            background: var(--card-bg); border: 1px solid var(--card-border);
+            color: var(--text-primary); padding: 9px 16px; border-radius: 8px;
+            cursor: pointer; font-weight: 500; font-size: .85rem;
+            transition: all .25s ease; display: inline-flex; align-items: center; gap: 7px;
+            text-decoration: none;
         }
+        .btn:hover { background: rgba(255,255,255,.1); border-color: var(--accent-blue);
+            transform: translateY(-2px); box-shadow: 0 4px 12px rgba(59,130,246,.15); }
+        .btn-primary { background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple)); border: none; }
+        .btn-sm { padding: 5px 11px; font-size: .78rem; }
 
-        .btn:hover {
-            background: rgba(255, 255, 255, 0.1);
-            border-color: var(--accent-blue);
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
-        }
-
-        .btn-primary {
-            background: linear-gradient(135deg, var(--accent-blue) 0%, var(--accent-purple) 100%);
-            border: none;
-        }
-
-        .btn-primary:hover {
-            background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
-            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
-        }
-
-        /* Navigation Tabs */
         .tabs-nav {
-            display: flex;
-            gap: 8px;
-            margin-bottom: 30px;
-            background: rgba(20, 26, 46, 0.4);
-            border: 1px solid var(--card-border);
-            padding: 6px;
-            border-radius: 12px;
-            width: fit-content;
+            display: flex; gap: 8px; margin-bottom: 26px;
+            background: rgba(20,26,46,.4); border: 1px solid var(--card-border);
+            padding: 6px; border-radius: 12px; width: fit-content; flex-wrap: wrap;
         }
-
         .tab-btn {
-            font-family: 'Outfit', sans-serif;
-            background: transparent;
-            border: none;
-            color: var(--text-secondary);
-            padding: 10px 18px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: 500;
-            font-size: 0.95rem;
-            transition: all 0.2s ease;
-            display: flex;
-            align-items: center;
-            gap: 8px;
+            font-family: 'Outfit', sans-serif; background: transparent; border: none;
+            color: var(--text-secondary); padding: 9px 16px; border-radius: 8px;
+            cursor: pointer; font-weight: 500; font-size: .9rem; transition: all .2s ease;
         }
-
-        .tab-btn:hover {
-            color: var(--text-primary);
-            background: rgba(255, 255, 255, 0.04);
-        }
-
+        .tab-btn:hover { color: var(--text-primary); background: rgba(255,255,255,.04); }
         .tab-btn.active {
             color: var(--text-primary);
-            background: linear-gradient(135deg, var(--accent-blue) 0%, var(--accent-purple) 100%);
-            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.2);
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            box-shadow: 0 4px 12px rgba(139,92,246,.2);
         }
 
-        /* Dynamic Filter Bar */
-        .filter-bar {
-            background: var(--card-bg);
-            border: 1px solid var(--card-border);
-            backdrop-filter: blur(12px);
-            border-radius: 16px;
-            padding: 16px 24px;
-            margin-bottom: 25px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 20px;
-            flex-wrap: wrap;
-        }
-
-        .filter-left {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-            flex-wrap: wrap;
-        }
-
-        .filter-title {
-            font-size: 0.9rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            color: var(--text-secondary);
-        }
-
-        .filter-group {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .filter-group label {
-            font-size: 0.85rem;
-            color: var(--text-secondary);
-        }
-
-        .filter-group select {
-            background: rgba(10, 15, 30, 0.8);
-            border: 1px solid var(--card-border);
-            border-radius: 8px;
-            color: var(--text-primary);
-            padding: 8px 14px;
-            font-family: 'Outfit', sans-serif;
-            font-size: 0.9rem;
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-
-        .filter-group select:focus {
-            border-color: var(--accent-blue);
-            outline: none;
-        }
-
-        /* KPI Cards */
-        .kpi-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 20px;
-            margin-bottom: 40px;
-        }
-
-        .kpi-card {
-            background: var(--card-bg);
-            border: 1px solid var(--card-border);
-            backdrop-filter: blur(12px);
-            border-radius: 16px;
-            padding: 24px;
-            position: relative;
-            overflow: hidden;
-            transition: all 0.3s ease;
-        }
-
-        .kpi-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 4px;
-            height: 100%;
-            background: var(--accent-blue);
-        }
-
-        .kpi-card.blue::before { background: var(--accent-blue); }
-        .kpi-card.purple::before { background: var(--accent-purple); }
-        .kpi-card.green::before { background: var(--accent-green); }
-
-        .kpi-card:hover {
-            transform: translateY(-4px);
-            border-color: rgba(255, 255, 255, 0.15);
-            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
-        }
-
-        .kpi-label {
-            color: var(--text-secondary);
-            font-size: 0.85rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            font-weight: 600;
-        }
-
-        .kpi-value {
-            font-size: 2.2rem;
-            font-weight: 700;
-            margin-top: 8px;
-            letter-spacing: -1px;
-        }
-
-        .kpi-trend {
-            margin-top: 8px;
-            font-size: 0.85rem;
-            display: flex;
-            align-items: center;
-            gap: 4px;
-        }
-
-        .trend-up { color: var(--accent-green); }
-        .trend-neutral { color: var(--text-secondary); }
-
-        /* Chart Grid Layout */
-        .chart-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 30px;
-        }
-
-        @media (max-width: 900px) {
-            .chart-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .chart-card {
-            background: var(--card-bg);
-            border: 1px solid var(--card-border);
-            backdrop-filter: blur(12px);
-            border-radius: 16px;
-            padding: 24px;
-            display: flex;
-            flex-direction: column;
-            transition: all 0.3s ease;
-        }
-
-        .chart-card:hover {
-            border-color: rgba(255, 255, 255, 0.15);
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
-        }
-
-        .chart-header {
-            margin-bottom: 20px;
-        }
-
-        .chart-title {
-            font-size: 1.15rem;
-            font-weight: 600;
-            color: var(--text-primary);
-        }
-
-        .chart-subtitle {
-            font-size: 0.85rem;
-            color: var(--text-secondary);
-            margin-top: 4px;
-        }
-
-        .chart-container {
-            position: relative;
-            flex-grow: 1;
-            min-height: 280px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        /* Loading Skeleton */
-        .loading-skeleton {
-            background: linear-gradient(90deg, rgba(255,255,255,0.03) 25%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.03) 75%);
-            background-size: 200% 100%;
-            animation: loading 1.5s infinite;
-            border-radius: 4px;
-        }
-
-        @keyframes loading {
-            0% { background-position: 200% 0; }
-            100% { background-position: -200% 0; }
-        }
-
-        /* Error/Loading State */
         .no-data-msg {
-            text-align: center;
-            color: var(--text-secondary);
-            padding: 40px;
-            border: 1px dashed var(--card-border);
-            border-radius: 16px;
-            margin: 40px 0;
-            background: var(--card-bg);
+            text-align: center; color: var(--text-secondary); padding: 40px;
+            border: 1px dashed var(--card-border); border-radius: 16px;
+            margin: 40px 0; background: var(--card-bg);
         }
+        .no-data-msg code { color: var(--accent-green); }
 
-        /* Job Explorer Tab Layout */
-        .explorer-layout {
-            display: grid;
-            grid-template-columns: 1.3fr 1fr;
-            gap: 30px;
-            align-items: start;
+        /* Filter bar */
+        .filter-bar {
+            background: var(--card-bg); border: 1px solid var(--card-border);
+            border-radius: 16px; padding: 18px 22px; margin-bottom: 24px;
         }
-
-        @media (max-width: 1024px) {
-            .explorer-layout {
-                grid-template-columns: 1fr;
-            }
+        .filter-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+        .filter-row + .filter-row { margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.05); }
+        .filter-title { font-size: .8rem; font-weight: 700; text-transform: uppercase;
+            letter-spacing: .6px; color: var(--text-secondary); min-width: 70px; }
+        .filter-group { display: flex; align-items: center; gap: 7px; }
+        .filter-group label { font-size: .8rem; color: var(--text-secondary); white-space: nowrap; }
+        select, input[type="number"], input[type="date"], input[type="text"] {
+            background: rgba(10,15,30,.85); border: 1px solid var(--card-border);
+            border-radius: 8px; color: var(--text-primary); padding: 8px 12px;
+            font-family: 'Outfit', sans-serif; font-size: .85rem; transition: border-color .2s;
         }
+        select:focus, input:focus { outline: none; border-color: var(--accent-blue); }
+        select { max-width: 190px; }
+        input[type="number"] { width: 110px; }
+        input[type="date"] { width: 140px; }
 
-        .jobs-list-panel {
-            background: var(--card-bg);
-            border: 1px solid var(--card-border);
-            backdrop-filter: blur(12px);
-            border-radius: 16px;
-            padding: 24px;
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
+        /* KPI cards */
+        .kpi-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px; margin-bottom: 30px;
         }
-
-        .jobs-search-bar {
-            display: grid;
-            grid-template-columns: 1.5fr 1fr 1fr 1fr;
-            gap: 12px;
+        .kpi-card {
+            background: var(--card-bg); border: 1px solid var(--card-border);
+            border-radius: 16px; padding: 20px 22px; position: relative; overflow: hidden;
+            transition: transform .25s ease, border-color .25s ease;
         }
+        .kpi-card::before { content:''; position:absolute; top:0; left:0; width:4px; height:100%; background: var(--accent-blue); }
+        .kpi-card.p1::before{background:var(--accent-blue)} .kpi-card.p2::before{background:var(--accent-purple)}
+        .kpi-card.p3::before{background:var(--accent-green)} .kpi-card.p4::before{background:var(--accent-orange)}
+        .kpi-card.p5::before{background:var(--accent-pink)} .kpi-card.p6::before{background:var(--accent-cyan)}
+        .kpi-card:hover { transform: translateY(-3px); border-color: rgba(255,255,255,.16); }
+        .kpi-label { color: var(--text-secondary); font-size: .75rem; text-transform: uppercase;
+            letter-spacing: 1px; font-weight: 600; }
+        .kpi-value { font-size: 1.7rem; font-weight: 700; margin-top: 8px; letter-spacing: -.5px;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .kpi-sub { margin-top: 6px; font-size: .78rem; color: var(--text-secondary); }
 
-        @media (max-width: 768px) {
-            .jobs-search-bar {
-                grid-template-columns: 1fr;
-            }
+        /* Charts */
+        .chart-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+        @media (max-width: 980px) { .chart-grid { grid-template-columns: 1fr; } }
+        .chart-card {
+            background: var(--card-bg); border: 1px solid var(--card-border);
+            border-radius: 16px; padding: 22px; display: flex; flex-direction: column;
         }
+        .chart-card.wide { grid-column: 1 / -1; }
+        .chart-title { font-size: 1.05rem; font-weight: 600; }
+        .chart-subtitle { font-size: .82rem; color: var(--text-secondary); margin-top: 3px; }
+        .chart-container { position: relative; flex-grow: 1; min-height: 260px; margin-top: 14px; }
+        .chart-container.tall { min-height: 340px; }
 
-        .jobs-list-container {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            min-height: 200px;
+        /* Market insights */
+        .insights-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 16px; margin: 26px 0;
         }
-
-        .job-item-card {
-            background: rgba(255, 255, 255, 0.02);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            border-radius: 12px;
-            padding: 18px;
-            cursor: pointer;
-            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-            position: relative;
+        .insight-card {
+            background: var(--card-bg); border: 1px solid var(--card-border);
+            border-left: 4px solid var(--accent-blue); border-radius: 12px; padding: 18px 20px;
         }
-
-        .job-item-card:hover {
-            border-color: var(--accent-blue);
-            background: rgba(59, 130, 246, 0.05);
-            transform: translateX(6px);
+        .insight-card .insight-type {
+            font-size: .7rem; text-transform: uppercase; letter-spacing: .8px;
+            color: var(--accent-blue); font-weight: 700; margin-bottom: 6px;
         }
+        .insight-card .insight-title { font-weight: 600; font-size: .95rem; margin-bottom: 6px; }
+        .insight-card .insight-text { font-size: .85rem; color: var(--text-secondary); line-height: 1.5; }
 
-        .job-item-card.active {
-            border-color: var(--accent-purple);
-            background: rgba(139, 92, 246, 0.08);
-            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.1);
-        }
+        .section-title { font-size: 1.25rem; font-weight: 700; margin: 30px 0 6px;
+            background: linear-gradient(135deg,#3b82f6,#8b5cf6);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .section-sub { color: var(--text-secondary); font-size: .88rem; margin-bottom: 16px; }
+        .caveat { font-size: .8rem; color: var(--accent-orange); background: rgba(245,158,11,.08);
+            border: 1px solid rgba(245,158,11,.25); border-radius: 8px; padding: 10px 14px; margin-top: 10px; }
 
-        .job-item-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-        }
-
-        .job-item-title {
-            font-size: 1.15rem;
-            font-weight: 600;
-            color: var(--text-primary);
-        }
-
-        .job-item-company {
-            color: var(--accent-blue);
-            font-size: 0.9rem;
-            font-weight: 500;
-            margin-top: 3px;
-        }
-
-        .job-item-meta {
-            font-size: 0.85rem;
-            color: var(--text-secondary);
-            margin-top: 10px;
-            display: flex;
-            gap: 15px;
-            flex-wrap: wrap;
-        }
-
-        .job-item-salary {
-            color: var(--accent-green);
-            font-weight: 600;
-        }
-
-        .job-item-skills {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-            margin-top: 12px;
-        }
-
-        .skill-badge {
-            font-size: 0.75rem;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            color: var(--text-secondary);
-            padding: 3px 8px;
-            border-radius: 4px;
-            transition: all 0.2s;
-        }
-
-        .skill-badge.matched {
-            background: rgba(16, 185, 129, 0.15);
-            border-color: rgba(16, 185, 129, 0.3);
-            color: var(--accent-green);
-        }
-
-        .job-detail-panel {
-            background: var(--card-bg);
-            border: 1px solid var(--card-border);
-            backdrop-filter: blur(12px);
-            border-radius: 16px;
-            padding: 24px;
-            position: sticky;
-            top: 20px;
-            max-height: calc(100vh - 120px);
-            overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
-
-        .job-detail-header h3 {
-            font-size: 1.4rem;
-            font-weight: 700;
-            line-height: 1.3;
-        }
-
-        .job-detail-company {
-            font-size: 1.05rem;
-            color: var(--accent-blue);
-            font-weight: 600;
-            margin-top: 6px;
-        }
-
-        .job-detail-meta-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 15px;
-            background: rgba(255,255,255,0.02);
-            padding: 15px;
-            border-radius: 10px;
-            border: 1px solid rgba(255,255,255,0.04);
-            margin-top: 10px;
-        }
-
-        .detail-meta-item {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-
-        .detail-meta-label {
-            font-size: 0.75rem;
-            color: var(--text-secondary);
-            text-transform: uppercase;
-            font-weight: 600;
-        }
-
-        .detail-meta-value {
-            font-size: 0.95rem;
-            font-weight: 500;
-        }
-
-        .detail-meta-value.salary {
-            color: var(--accent-green);
-            font-weight: 600;
-        }
-
-        .job-detail-section {
-            border-top: 1px solid rgba(255, 255, 255, 0.06);
-            padding-top: 18px;
-        }
-
-        .job-detail-section h4 {
-            font-size: 0.85rem;
-            color: var(--text-secondary);
-            text-transform: uppercase;
-            margin-bottom: 10px;
-            letter-spacing: 0.5px;
-            font-weight: 600;
-        }
-
-        .job-detail-desc {
-            line-height: 1.6;
-            font-size: 0.92rem;
-            color: #d1d5db;
-            white-space: pre-line;
-        }
-
-        /* SQL Playground Layout */
-        .sql-layout {
-            display: grid;
-            grid-template-columns: 300px 1fr;
-            gap: 30px;
-            align-items: start;
-        }
-
-        @media (max-width: 900px) {
-            .sql-layout {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .sql-sidebar {
-            background: var(--card-bg);
-            border: 1px solid var(--card-border);
-            border-radius: 16px;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-            backdrop-filter: blur(12px);
-        }
-
-        .sql-sidebar-title {
-            font-size: 1rem;
-            font-weight: 600;
-            color: var(--text-primary);
-            border-bottom: 1px solid rgba(255,255,255,0.05);
-            padding-bottom: 8px;
-        }
-
-        .sql-presets-list {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .sql-preset-btn {
-            background: rgba(255, 255, 255, 0.02);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            color: var(--text-secondary);
-            padding: 12px 14px;
-            border-radius: 8px;
-            cursor: pointer;
-            text-align: left;
-            font-family: 'Outfit', sans-serif;
-            font-size: 0.85rem;
-            transition: all 0.2s ease;
-            line-height: 1.4;
-        }
-
-        .sql-preset-btn:hover {
-            color: var(--text-primary);
-            border-color: var(--accent-blue);
-            background: rgba(59, 130, 246, 0.04);
-            transform: translateY(-1px);
-        }
-
-        .sql-editor-container {
-            background: var(--card-bg);
-            border: 1px solid var(--card-border);
-            border-radius: 16px;
-            padding: 24px;
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-            backdrop-filter: blur(12px);
-        }
-
-        .sql-editor-title {
-            font-size: 1.2rem;
-            font-weight: 700;
-            background: linear-gradient(135deg, var(--accent-blue) 0%, var(--accent-purple) 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .sql-editor-wrapper {
-            position: relative;
-            border-radius: 10px;
-            border: 1px solid var(--card-border);
-            overflow: hidden;
-        }
-
-        .sql-textarea {
-            width: 100%;
-            height: 180px;
-            background: #060913;
-            color: #60a5fa;
-            border: none;
-            font-family: 'Courier New', Courier, monospace;
-            font-size: 0.95rem;
-            padding: 15px;
-            resize: vertical;
-            outline: none;
-            line-height: 1.5;
-        }
-
-        .sql-actions {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .sql-results-container {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .sql-results-panel {
-            background: #060913;
-            border: 1px solid var(--card-border);
-            border-radius: 10px;
-            overflow-x: auto;
-            max-height: 380px;
-            min-height: 80px;
-            position: relative;
-        }
-
-        .sql-results-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.85rem;
-            text-align: left;
-        }
-
-        .sql-results-table th {
-            background: rgba(20, 30, 55, 0.8);
-            color: var(--text-primary);
-            padding: 12px 14px;
-            border-bottom: 2px solid var(--card-border);
-            font-weight: 600;
-            position: sticky;
-            top: 0;
-            backdrop-filter: blur(5px);
-        }
-
-        .sql-results-table td {
-            padding: 10px 14px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-            color: var(--text-secondary);
-        }
-
-        .sql-results-table tr:hover td {
-            color: var(--text-primary);
-            background: rgba(255, 255, 255, 0.02);
-        }
-
-        .sql-status-bar {
-            display: flex;
-            justify-content: space-between;
-            font-size: 0.8rem;
-            color: var(--text-secondary);
-            background: rgba(255, 255, 255, 0.02);
-            padding: 8px 14px;
-            border-radius: 6px;
-        }
-
-        .sql-status-bar.error {
-            color: #ef4444;
-            background: rgba(239, 68, 68, 0.05);
-            border: 1px solid rgba(239, 68, 68, 0.15);
-        }
-
-        /* Resume Matcher Styles */
+        /* Explorer */
+        .explorer-layout { display: grid; grid-template-columns: 1.35fr 1fr; gap: 26px; align-items: start; }
+        @media (max-width: 1024px) { .explorer-layout { grid-template-columns: 1fr; } }
+        .jobs-list-panel, .job-detail-panel, .sql-sidebar, .sql-editor-container,
         .matcher-section {
-            background: var(--card-bg);
-            border: 1px solid var(--card-border);
-            backdrop-filter: blur(12px);
-            border-radius: 16px;
-            padding: 28px;
-            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+            background: var(--card-bg); border: 1px solid var(--card-border);
+            border-radius: 16px; padding: 22px;
         }
-
-        .matcher-title {
-            font-size: 1.4rem;
-            font-weight: 700;
-            margin-bottom: 8px;
-            background: linear-gradient(135deg, var(--accent-green) 0%, var(--accent-blue) 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+        .jobs-search-bar { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+        @media (max-width: 768px) { .jobs-search-bar { grid-template-columns: 1fr; } }
+        .jobs-list-container { display: flex; flex-direction: column; gap: 10px; min-height: 160px; }
+        .job-item-card {
+            background: rgba(255,255,255,.02); border: 1px solid rgba(255,255,255,.05);
+            border-radius: 12px; padding: 15px 17px; cursor: pointer; transition: all .2s ease;
         }
+        .job-item-card:hover { border-color: var(--accent-blue); background: rgba(59,130,246,.05); }
+        .job-item-card.active { border-color: var(--accent-purple); background: rgba(139,92,246,.08); }
+        .job-item-title { font-size: 1.05rem; font-weight: 600; }
+        .job-item-company { color: var(--accent-blue); font-size: .85rem; font-weight: 500; margin-top: 2px; }
+        .job-item-meta { font-size: .8rem; color: var(--text-secondary); margin-top: 8px; display: flex; gap: 14px; flex-wrap: wrap; }
+        .job-item-salary { color: var(--accent-green); font-weight: 600; }
+        .job-item-skills { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+        .skill-badge { font-size: .72rem; background: rgba(255,255,255,.05);
+            border: 1px solid rgba(255,255,255,.08); color: var(--text-secondary);
+            padding: 2px 8px; border-radius: 4px; }
+        .pagination-container { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; }
+        .pagination-info { font-size: .82rem; color: var(--text-secondary); }
+        .pagination-buttons { display: flex; gap: 8px; }
 
-        .matcher-grid {
-            display: grid;
-            grid-template-columns: 1.2fr 1fr;
-            gap: 30px;
-            margin-top: 20px;
+        .job-detail-panel { position: sticky; top: 20px; max-height: calc(100vh - 110px); overflow-y: auto; }
+        .job-detail-header h3 { font-size: 1.3rem; font-weight: 700; line-height: 1.3; }
+        .job-detail-company { font-size: 1rem; color: var(--accent-blue); font-weight: 600; margin-top: 5px; }
+        .job-detail-meta-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 12px;
+            background: rgba(255,255,255,.02); padding: 14px; border-radius: 10px;
+            border: 1px solid rgba(255,255,255,.04); margin-top: 12px; }
+        .detail-meta-label { font-size: .72rem; color: var(--text-secondary); text-transform: uppercase; font-weight: 600; }
+        .detail-meta-value { font-size: .9rem; font-weight: 500; margin-top: 2px; }
+        .detail-meta-value.salary { color: var(--accent-green); font-weight: 600; }
+        .job-detail-section { border-top: 1px solid rgba(255,255,255,.06); padding-top: 14px; margin-top: 6px; }
+        .job-detail-section h4 { font-size: .8rem; color: var(--text-secondary); text-transform: uppercase;
+            margin-bottom: 8px; letter-spacing: .5px; font-weight: 600; }
+        .job-detail-desc { line-height: 1.6; font-size: .88rem; color: #d1d5db; white-space: pre-line; }
+
+        /* SQL playground */
+        .sql-layout { display: grid; grid-template-columns: 290px 1fr; gap: 26px; align-items: start; }
+        @media (max-width: 900px) { .sql-layout { grid-template-columns: 1fr; } }
+        .sql-sidebar-title { font-size: .95rem; font-weight: 600; margin-bottom: 12px;
+            border-bottom: 1px solid rgba(255,255,255,.05); padding-bottom: 8px; }
+        .sql-presets-list { display: flex; flex-direction: column; gap: 9px; }
+        .sql-preset-btn {
+            background: rgba(255,255,255,.02); border: 1px solid rgba(255,255,255,.05);
+            color: var(--text-secondary); padding: 11px 13px; border-radius: 8px; cursor: pointer;
+            text-align: left; font-family: 'Outfit', sans-serif; font-size: .82rem;
+            transition: all .2s ease; line-height: 1.4;
         }
+        .sql-preset-btn:hover { color: var(--text-primary); border-color: var(--accent-blue);
+            background: rgba(59,130,246,.04); }
+        .sql-preset-btn strong { color: var(--text-primary); }
+        .sql-editor-title { font-size: 1.15rem; font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .sql-editor-wrapper { border-radius: 10px; border: 1px solid var(--card-border); overflow: hidden; }
+        .sql-textarea { width: 100%; height: 170px; background: #060913; color: #60a5fa;
+            border: none; font-family: 'Courier New', monospace; font-size: .92rem;
+            padding: 14px; resize: vertical; outline: none; line-height: 1.5; }
+        .sql-actions { display: flex; justify-content: space-between; align-items: center; }
+        .sql-results-panel { background: #060913; border: 1px solid var(--card-border);
+            border-radius: 10px; overflow-x: auto; max-height: 380px; min-height: 80px; }
+        .sql-results-table { width: 100%; border-collapse: collapse; font-size: .83rem; text-align: left; }
+        .sql-results-table th { background: rgba(20,30,55,.85); color: var(--text-primary);
+            padding: 11px 13px; border-bottom: 2px solid var(--card-border); font-weight: 600;
+            position: sticky; top: 0; }
+        .sql-results-table td { padding: 9px 13px; border-bottom: 1px solid rgba(255,255,255,.04);
+            color: var(--text-secondary); }
+        .sql-results-table tr:hover td { color: var(--text-primary); background: rgba(255,255,255,.02); }
+        .sql-status-bar { font-size: .8rem; color: var(--text-secondary);
+            background: rgba(255,255,255,.02); padding: 8px 14px; border-radius: 6px; }
+        .sql-status-bar.error { color: #ef4444; background: rgba(239,68,68,.05); border: 1px solid rgba(239,68,68,.15); }
+        .sql-status-bar.ok { color: var(--accent-green); }
 
-        @media (max-width: 800px) {
-            .matcher-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .matcher-form {
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-        }
-
-        .form-group {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .form-group label {
-            font-size: 0.9rem;
-            font-weight: 500;
-            color: var(--text-secondary);
-        }
-
-        .form-control {
-            background: rgba(10, 15, 30, 0.8);
-            border: 1px solid var(--card-border);
-            border-radius: 8px;
-            color: var(--text-primary);
-            padding: 12px;
-            font-family: 'Outfit', sans-serif;
-            font-size: 0.95rem;
-            transition: border-color 0.3s;
-        }
-
-        .form-control:focus {
-            outline: none;
-            border-color: var(--accent-blue);
-        }
-
-        textarea.form-control {
-            resize: vertical;
-            min-height: 120px;
-        }
-
-        .matcher-results {
-            background: rgba(10, 15, 30, 0.4);
-            border: 1px solid var(--card-border);
-            border-radius: 12px;
-            padding: 24px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            position: relative;
-        }
-
-        .results-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-            margin-bottom: 20px;
-        }
-
-        .result-kpi {
-            text-align: center;
-            background: rgba(255, 255, 255, 0.02);
-            border: 1px solid rgba(255, 255, 255, 0.04);
-            border-radius: 10px;
-            padding: 15px;
-        }
-
-        .result-kpi-label {
-            font-size: 0.8rem;
-            color: var(--text-secondary);
-            text-transform: uppercase;
-        }
-
-        .result-kpi-value {
-            font-size: 1.6rem;
-            font-weight: 700;
-            margin-top: 5px;
-        }
-
+        /* Resume matcher */
+        .matcher-section { padding: 26px; }
+        .matcher-title { font-size: 1.3rem; font-weight: 700; margin-bottom: 6px;
+            background: linear-gradient(135deg, var(--accent-green), var(--accent-blue));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .matcher-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 26px; margin-top: 18px; }
+        @media (max-width: 800px) { .matcher-grid { grid-template-columns: 1fr; } }
+        .matcher-form { display: flex; flex-direction: column; gap: 14px; }
+        .form-group { display: flex; flex-direction: column; gap: 7px; }
+        .form-group label { font-size: .85rem; font-weight: 500; color: var(--text-secondary); }
+        .form-control { background: rgba(10,15,30,.85); border: 1px solid var(--card-border);
+            border-radius: 8px; color: var(--text-primary); padding: 11px 12px;
+            font-family: 'Outfit', sans-serif; font-size: .92rem; }
+        .form-control:focus { outline: none; border-color: var(--accent-blue); }
+        textarea.form-control { resize: vertical; min-height: 120px; }
+        .matcher-results { background: rgba(10,15,30,.4); border: 1px solid var(--card-border);
+            border-radius: 12px; padding: 22px; display: flex; flex-direction: column;
+            justify-content: center; }
+        .results-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 18px; }
+        .result-kpi { text-align: center; background: rgba(255,255,255,.02);
+            border: 1px solid rgba(255,255,255,.04); border-radius: 10px; padding: 14px; }
+        .result-kpi-label { font-size: .75rem; color: var(--text-secondary); text-transform: uppercase; }
+        .result-kpi-value { font-size: 1.5rem; font-weight: 700; margin-top: 4px; }
         .result-kpi-value.green { color: var(--accent-green); }
         .result-kpi-value.blue { color: var(--accent-blue); }
-
-        .gap-analysis h4 {
-            font-size: 0.95rem;
-            color: var(--text-primary);
-            margin-bottom: 12px;
-            border-bottom: 1px solid rgba(255,255,255,0.05);
-            padding-bottom: 5px;
-        }
-
-        .gap-list {
-            list-style: none;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .gap-item {
-            font-size: 0.85rem;
-            display: flex;
-            justify-content: space-between;
-            background: rgba(255, 255, 255, 0.03);
-            padding: 6px 12px;
-            border-radius: 6px;
-            border-left: 3px solid var(--accent-orange);
-        }
-
-        .gap-item.matched {
-            border-left-color: var(--accent-green);
-            opacity: 0.6;
-        }
-
-        .gap-skill { font-weight: 600; }
+        .gap-analysis h4 { font-size: .9rem; color: var(--text-primary); margin-bottom: 10px;
+            border-bottom: 1px solid rgba(255,255,255,.05); padding-bottom: 5px; }
+        .gap-list { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+        .gap-item { font-size: .83rem; display: flex; justify-content: space-between;
+            background: rgba(255,255,255,.03); padding: 6px 12px; border-radius: 6px;
+            border-left: 3px solid var(--accent-orange); }
+        .gap-item.matched { border-left-color: var(--accent-green); opacity: .6; }
         .gap-value { color: var(--accent-green); font-weight: 500; }
         .gap-value.matched { color: var(--text-secondary); }
 
-        /* General Utils */
-        .pagination-container {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-top: 15px;
-        }
-
-        .pagination-info {
-            font-size: 0.85rem;
-            color: var(--text-secondary);
-        }
-
-        .pagination-buttons {
-            display: flex;
-            gap: 8px;
-        }
-
-        .fade-in {
-            animation: fadeIn 0.4s ease-in-out forwards;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(8px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        /* Print styles */
         @media print {
-            body {
-                background: white;
-                color: #111827;
-                padding: 10px;
-            }
-            :root {
-                --card-bg: #ffffff;
-                --card-border: #e5e7eb;
-                --text-primary: #111827;
-                --text-secondary: #4b5563;
-            }
-            .btn, .actions, .tabs-nav, .filter-bar, .jobs-search-bar, .pagination-container, .sql-sidebar, .sql-editor-container {
-                display: none !important;
-            }
-            .kpi-card, .chart-card, .jobs-list-panel, .job-detail-panel {
-                border: 1px solid #d1d5db !important;
-                box-shadow: none !important;
-                background: white !important;
-                page-break-inside: avoid;
-            }
-            .header-title h1 {
-                background: none;
-                -webkit-text-fill-color: initial;
-                color: #1f2937;
-            }
-            .chart-grid {
-                grid-template-columns: repeat(2, 1fr) !important;
-                gap: 15px !important;
-            }
-            .chart-container {
-                min-height: 200px !important;
-            }
+            body { background: white; color: #111827; padding: 10px; }
+            :root { --card-bg:#fff; --card-border:#e5e7eb; --text-primary:#111827; --text-secondary:#4b5563; }
+            .btn, .actions, .tabs-nav, .filter-bar, .jobs-search-bar,
+            .pagination-container, .sql-sidebar, .sql-editor-container, .no-data-msg { display:none !important; }
+            .kpi-card, .chart-card, .jobs-list-panel, .job-detail-panel, .insight-card {
+                border: 1px solid #d1d5db !important; box-shadow:none !important;
+                background:white !important; page-break-inside:avoid; }
+            .chart-grid { grid-template-columns: repeat(2,1fr) !important; gap:12px !important; }
+            .chart-container { min-height: 200px !important; }
+            .header-title h1 { background:none; -webkit-text-fill-color:initial; color:#1f2937; }
+            .tab-view[style*="display: none"], #view-explorer, #view-sql, #view-ml { display:none !important; }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <!-- Dashboard Header -->
-        <header>
-            <div class="header-title">
-                <h1>Job Market & Skill Demand Predictor</h1>
-                <p>Regional Analytics Market Intelligence & Strategic Workforce Dashboard</p>
-            </div>
-            <div class="actions">
-                <button class="btn" onclick="window.print()">
-                    <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
-                        <path d="M5 1a2 2 0 0 0-2 2v2H2a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h1v1a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-1h1a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-1V3a2 2 0 0 0-2-2zM4 3a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2H4zm1 5a1 1 0 1 1 0-2 1 1 0 0 1 0 2m7 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2"/>
-                    </svg>
-                    Print Report / PDF
-                </button>
-            </div>
-        </header>
-
-        <!-- Navigation Tabs -->
-        <nav class="tabs-nav">
-            <button class="tab-btn active" data-tab="dashboard">
-                <svg width="15" height="15" fill="currentColor" viewBox="0 0 16 16" style="margin-top:-2px">
-                    <path d="M0 1.5A.5.5 0 0 1 .5 1h2a.5.5 0 0 1 .5.5v13a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1-.5-.5zm4 4a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 .5.5v9a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1-.5-.5zm4-3a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 .5.5v12a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1-.5-.5zm4 5a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1-.5-.5z"/>
-                </svg>
-                Analytics
-            </button>
-            <button class="tab-btn" data-tab="explorer">
-                <svg width="15" height="15" fill="currentColor" viewBox="0 0 16 16" style="margin-top:-2px">
-                    <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"/>
-                </svg>
-                Job Explorer
-            </button>
-            <button class="tab-btn" data-tab="sql">
-                <svg width="15" height="15" fill="currentColor" viewBox="0 0 16 16" style="margin-top:-2px">
-                    <path d="M1 2.5A2.5 2.5 0 0 1 3.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5a.75.75 0 1 1 0-1.5h1.75v-2h-8a1 1 0 0 0-.714 1.7.75.75 0 0 1-1.072 1.05A2.495 2.495 0 0 1 1 11.5zM2.5 2v7.28a3 3 0 0 1 1-.28h7V1.5H3.5A1 1 0 0 0 2.5 2.5"/>
-                </svg>
-                SQL Playground
-            </button>
-            <button class="tab-btn" data-tab="ml">
-                <svg width="15" height="15" fill="currentColor" viewBox="0 0 16 16" style="margin-top:-2px">
-                    <path d="M5.5 2A3.5 3.5 0 0 0 2 5.5v5A3.5 3.5 0 0 0 5.5 14h5a3.5 3.5 0 0 0 3.5-3.5v-5A3.5 3.5 0 0 0 10.5 2zM8 5a.5.5 0 0 1 .5.5v1.5H10a.5.5 0 0 1 0 1H8.5V10a.5.5 0 0 1-1 0V8.5H6a.5.5 0 0 1 0-1h1.5V5.5A.5.5 0 0 1 8 5"/>
-                </svg>
-                Resume Estimator
-            </button>
-        </nav>
-
-        <!-- Dynamic Indicator Banner if API fails or falls back -->
-        <div id="no-data-alert" class="no-data-msg" style="display: none;">
-            <h3>Running in Pipeline Demo Mode (Static Fallback)</h3>
-            <p style="margin-top: 10px;">To enable the complete interactive full-stack app (searchable jobs, live database queries, and ML prediction), start the FastAPI server: <code>uvicorn scripts.api_server:app --reload</code></p>
+<div class="container">
+    <header>
+        <div class="header-title">
+            <h1>Job Market &amp; Skill Demand Predictor</h1>
+            <p>Market Intelligence — data-driven career &amp; hiring analytics</p>
         </div>
+        <div class="actions">
+            <a class="btn" id="btn-export-jobs" href="#" download>
+                <svg width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5m7.646-4.854 4-4a.5.5 0 0 1 .708.708L8.707 6.707V9.5a.5.5 0 0 1-1 0V6.707L3.146 5.754a.5.5 0 1 1 .708-.708l4 4z"/></svg>
+                Jobs CSV
+            </a>
+            <a class="btn" id="btn-export-summary" href="#" download>Summary CSV</a>
+            <a class="btn" id="btn-export-insights" href="#" download>Insights CSV</a>
+            <a class="btn" id="btn-export-report" href="#" target="_blank">HTML Report</a>
+            <button class="btn" onclick="window.print()">Print / PDF</button>
+        </div>
+    </header>
 
-        <!-- ================= TAB 1: ANALYTICS ================= -->
-        <div id="view-dashboard" class="tab-view fade-in">
-            <!-- Analytics Filter Bar -->
-            <div class="filter-bar">
-                <div class="filter-left">
-                    <span class="filter-title">Filter Dashboard</span>
-                    <div class="filter-group">
-                        <label for="dashboard-filter-industry">Industry:</label>
-                        <select id="dashboard-filter-industry">
-                            <option value="">All Industries</option>
-                        </select>
-                    </div>
-                    <div class="filter-group">
-                        <label for="dashboard-filter-location">Location:</label>
-                        <select id="dashboard-filter-location">
-                            <option value="">All Locations</option>
-                        </select>
-                    </div>
-                </div>
-                <button class="btn" id="btn-clear-filters" style="padding: 6px 12px; font-size: 0.8rem;">
-                    Clear Filters
-                </button>
+    <nav class="tabs-nav">
+        <button class="tab-btn active" data-tab="dashboard">Analytics</button>
+        <button class="tab-btn" data-tab="explorer">Job Explorer</button>
+        <button class="tab-btn" data-tab="sql">SQL Playground</button>
+        <button class="tab-btn" data-tab="ml">Resume Estimator</button>
+    </nav>
+
+    <div id="no-data-alert" class="no-data-msg" style="display:none;">
+        <h3>Backend offline — demo mode</h3>
+        <p style="margin-top:10px">Start the API with <code>python scripts/api_server.py</code> (port 8000) for live data.</p>
+    </div>
+
+    <!-- ================= ANALYTICS TAB ================= -->
+    <div id="view-dashboard" class="tab-view">
+        <div class="filter-bar">
+            <div class="filter-row">
+                <span class="filter-title">Segment</span>
+                <div class="filter-group"><label>Title</label><select id="f-title"><option value="">All</option></select></div>
+                <div class="filter-group"><label>Location</label><select id="f-location"><option value="">All</option></select></div>
+                <div class="filter-group"><label>Company</label><select id="f-company"><option value="">All</option></select></div>
+                <div class="filter-group"><label>Industry</label><select id="f-industry"><option value="">All</option></select></div>
             </div>
-
-            <!-- KPI Counters -->
-            <div class="kpi-grid" id="kpi-container">
-                <div class="kpi-card blue">
-                    <div class="kpi-label">Market Openings Analyzed</div>
-                    <div class="kpi-value" id="kpi-total-jobs">-</div>
-                    <div class="kpi-trend trend-up">▲ Active Pipeline</div>
-                </div>
-                <div class="kpi-card purple">
-                    <div class="kpi-label">Average Annual Salary</div>
-                    <div class="kpi-value" id="kpi-avg-salary">-</div>
-                    <div class="kpi-trend trend-up">▲ Regional Target Rate</div>
-                </div>
-                <div class="kpi-card green">
-                    <div class="kpi-label">Most In-Demand Skill</div>
-                    <div class="kpi-value" id="kpi-top-skill">-</div>
-                    <div class="kpi-trend trend-neutral">■ Highest Frequency</div>
-                </div>
-            </div>
-
-            <!-- Charts Dashboard Grid -->
-            <div class="chart-grid" id="dashboard-grid">
-                <!-- Chart 1: BI Battle -->
-                <div class="chart-card">
-                    <div class="chart-header">
-                        <h3 class="chart-title">The Visualization Landscape</h3>
-                        <p class="chart-subtitle">Market demand comparison: Power BI vs. Tableau</p>
-                    </div>
-                    <div class="chart-container">
-                        <canvas id="chart-bi-battle"></canvas>
-                    </div>
-                </div>
-
-                <!-- Chart 2: Premium Skills -->
-                <div class="chart-card">
-                    <div class="chart-header">
-                        <h3 class="chart-title">The Premium Skill Stack</h3>
-                        <p class="chart-subtitle">Average salary distribution correlated with skill tags</p>
-                    </div>
-                    <div class="chart-container">
-                        <canvas id="chart-premium-skills"></canvas>
-                    </div>
-                </div>
-
-                <!-- Chart 3: Industry Concentration -->
-                <div class="chart-card">
-                    <div class="chart-header">
-                        <h3 class="chart-title">Market Concentration</h3>
-                        <p class="chart-subtitle">Hiring volume and recruitment distribution by industry</p>
-                    </div>
-                    <div class="chart-container">
-                        <canvas id="chart-industries"></canvas>
-                    </div>
-                </div>
-
-                <!-- Chart 4: Experience vs Salary -->
-                <div class="chart-card">
-                    <div class="chart-header">
-                        <h3 class="chart-title">Career Velocity Bounds</h3>
-                        <p class="chart-subtitle">Salary range distribution across experience levels</p>
-                    </div>
-                    <div class="chart-container">
-                        <canvas id="chart-experience-salary"></canvas>
-                    </div>
-                </div>
+            <div class="filter-row">
+                <span class="filter-title">Criteria</span>
+                <div class="filter-group"><label>Experience</label><select id="f-exp"><option value="">All</option></select></div>
+                <div class="filter-group"><label>Type</label><select id="f-emptype"><option value="">All</option></select></div>
+                <div class="filter-group"><label>Category</label><select id="f-category"><option value="">All</option></select></div>
+                <div class="filter-group"><label>Skill</label><select id="f-skill"><option value="">All</option></select></div>
+                <div class="filter-group"><label>Salary $</label><input type="number" id="f-minsal" placeholder="min" min="0" step="1000"><span style="color:var(--text-secondary)">–</span><input type="number" id="f-maxsal" placeholder="max" min="0" step="1000"></div>
+                <div class="filter-group"><label>Posted</label><input type="date" id="f-from"><span style="color:var(--text-secondary)">–</span><input type="date" id="f-to"></div>
+                <button class="btn btn-sm" id="btn-clear">Clear</button>
             </div>
         </div>
 
-        <!-- ================= TAB 2: JOB EXPLORER ================= -->
-        <div id="view-explorer" class="tab-view fade-in" style="display: none;">
-            <div class="explorer-layout">
-                <!-- Left panel: Search filters & job list -->
-                <div class="jobs-list-panel">
-                    <div class="jobs-search-bar">
-                        <input type="text" id="job-search-input" class="form-control" placeholder="Search titles, companies, descriptions...">
-                        <select id="job-filter-location" class="form-control">
-                            <option value="">All Locations</option>
-                        </select>
-                        <select id="job-filter-skill" class="form-control">
-                            <option value="">All Skills</option>
-                            <option value="SQL">SQL</option>
-                            <option value="Python">Python</option>
-                            <option value="Tableau">Tableau</option>
-                            <option value="Power BI">Power BI</option>
-                            <option value="Excel">Excel</option>
-                            <option value="Machine Learning">Machine Learning</option>
-                        </select>
-                        <select id="job-filter-experience" class="form-control">
-                            <option value="">All Experience</option>
-                            <option value="Entry">Entry (0-2 yrs)</option>
-                            <option value="Mid">Mid (3-5 yrs)</option>
-                            <option value="Senior">Senior (6+ yrs)</option>
-                            <option value="Unspecified">Unspecified</option>
-                        </select>
-                    </div>
-
-                    <div class="jobs-list-container" id="jobs-list-container">
-                        <!-- Loaded dynamically -->
-                    </div>
-
-                    <div class="pagination-container">
-                        <div class="pagination-info" id="jobs-pagination-info">Showing 0 of 0 jobs</div>
-                        <div class="pagination-buttons" id="jobs-pagination-buttons">
-                            <!-- Prev/Next loaded dynamically -->
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Right panel: Job details preview -->
-                <div class="job-detail-panel" id="job-detail-panel">
-                    <div style="color: var(--text-secondary); text-align: center; padding: 40px 0;">
-                        <svg width="48" height="48" fill="currentColor" viewBox="0 0 16 16" style="opacity: 0.3; margin-bottom: 15px;">
-                            <path d="M4 1h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2zm0 1a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V3a1 1 0 0 0-1-1H4z"/>
-                            <path d="M4.5 10.5A.5.5 0 0 1 5 10h3a.5.5 0 0 1 0 1H5a.5.5 0 0 1-.5-.5zm0-2A.5.5 0 0 1 5 8h6a.5.5 0 0 1 0 1H5a.5.5 0 0 1-.5-.5zm0-2A.5.5 0 0 1 5 6h6a.5.5 0 0 1 0 1H5a.5.5 0 0 1-.5-.5zm0-2A.5.5 0 0 1 5 4h6a.5.5 0 0 1 0 1H5a.5.5 0 0 1-.5-.5z"/>
-                        </svg>
-                        <p>Select a job posting to view full details, requirements, and skill analysis.</p>
-                    </div>
-                </div>
-            </div>
+        <div class="kpi-grid" id="kpi-container">
+            <div class="kpi-card p1"><div class="kpi-label">Total Job Listings</div><div class="kpi-value" id="kpi-jobs">–</div><div class="kpi-sub" id="kpi-jobs-sub"></div></div>
+            <div class="kpi-card p2"><div class="kpi-label">Total Companies</div><div class="kpi-value" id="kpi-companies">–</div><div class="kpi-sub">hiring organizations</div></div>
+            <div class="kpi-card p3"><div class="kpi-label">Average Salary</div><div class="kpi-value" id="kpi-avg">–</div><div class="kpi-sub" id="kpi-avg-sub"></div></div>
+            <div class="kpi-card p4"><div class="kpi-label">Median Salary</div><div class="kpi-value" id="kpi-median">–</div><div class="kpi-sub">robust central tendency</div></div>
+            <div class="kpi-card p5"><div class="kpi-label">Most Demanded Skill</div><div class="kpi-value" id="kpi-skill">–</div><div class="kpi-sub">by posting frequency</div></div>
+            <div class="kpi-card p6"><div class="kpi-label">Top Hiring Location</div><div class="kpi-value" id="kpi-location">–</div><div class="kpi-sub">most openings</div></div>
         </div>
 
-        <!-- ================= TAB 3: SQL PLAYGROUND ================= -->
-        <div id="view-sql" class="tab-view fade-in" style="display: none;">
-            <div class="sql-layout">
-                <!-- Left panel: Preset analyst queries -->
-                <div class="sql-sidebar">
-                    <h4 class="sql-sidebar-title">Preset Analyst Queries</h4>
-                    <div class="sql-presets-list">
-                        <button class="sql-preset-btn" data-query-id="industry-avg">
-                            <strong>Industry Performance</strong><br>
-                            Avg salary & openings by industry
-                        </button>
-                        <button class="sql-preset-btn" data-query-id="skill-demand-exp">
-                            <strong>Skills & Experience</strong><br>
-                            Skill count grouped by career levels
-                        </button>
-                        <button class="sql-preset-btn" data-query-id="highest-paying">
-                            <strong>Top Paying Positions</strong><br>
-                            List maximum salary postings & skills
-                        </button>
-                        <button class="sql-preset-btn" data-query-id="skill-cooccurrence">
-                            <strong>Skill Synergies</strong><br>
-                            Common skills requested together
-                        </button>
-                        <button class="sql-preset-btn" data-query-id="geographic">
-                            <strong>Geographic Density</strong><br>
-                            Hiring counts and salaries by city
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Right panel: SQL Editor & Output Table -->
-                <div class="sql-editor-container">
-                    <div class="sql-editor-title">Interactive Data Analyst SQL Sandbox</div>
-                    <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top:-5px">Execute read-only SQL commands directly on the 3NF SQLite database. Query tables: <code>job_postings</code>, <code>companies</code>, and <code>skills_required</code>.</p>
-                    
-                    <div class="sql-editor-wrapper">
-                        <textarea class="sql-textarea" id="sql-query-input" placeholder="-- Write SQL SELECT queries here...&#10;SELECT * FROM job_postings LIMIT 5;"></textarea>
-                    </div>
-
-                    <div class="sql-actions">
-                        <button class="btn btn-primary" id="btn-run-sql">
-                            <svg width="14" height="14" fill="currentColor" viewBox="0 0 16 16" style="margin-top:-2px">
-                                <path d="M11.596 8.697l-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393z"/>
-                            </svg>
-                            Execute Query
-                        </button>
-                        <button class="btn" id="btn-export-sql-csv" style="display: none;">
-                            Export to CSV
-                        </button>
-                    </div>
-
-                    <div class="sql-results-container">
-                        <div class="sql-status-bar" id="sql-status">Ready. Select a preset query or write your own.</div>
-                        <div class="sql-results-panel">
-                            <table class="sql-results-table" id="sql-results-table">
-                                <!-- Dynamically populated rows -->
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </div>
+        <div class="chart-grid">
+            <div class="chart-card"><div class="chart-header"><h3 class="chart-title">Top In-Demand Skills</h3><p class="chart-subtitle">Jobs requiring each skill (top 10)</p></div><div class="chart-container"><canvas id="ch-skills"></canvas></div></div>
+            <div class="chart-card"><div class="chart-header"><h3 class="chart-title">Salary Distribution</h3><p class="chart-subtitle">Histogram of advertised average salaries</p></div><div class="chart-container"><canvas id="ch-hist"></canvas></div></div>
+            <div class="chart-card"><div class="chart-header"><h3 class="chart-title">Opportunities by Location</h3><p class="chart-subtitle">Posting volume per market</p></div><div class="chart-container"><canvas id="ch-location"></canvas></div></div>
+            <div class="chart-card"><div class="chart-header"><h3 class="chart-title">Average Salary by Experience</h3><p class="chart-subtitle">Mean advertised salary per level</p></div><div class="chart-container"><canvas id="ch-exp"></canvas></div></div>
+            <div class="chart-card"><div class="chart-header"><h3 class="chart-title">Job Listings by Company</h3><p class="chart-subtitle">Top hiring organizations</p></div><div class="chart-container"><canvas id="ch-company"></canvas></div></div>
+            <div class="chart-card"><div class="chart-header"><h3 class="chart-title">Skill Demand Comparison</h3><p class="chart-subtitle">Frequency of top requested skills</p></div><div class="chart-container"><canvas id="ch-skillcmp"></canvas></div></div>
+            <div class="chart-card wide"><div class="chart-header"><h3 class="chart-title">Salary vs Experience</h3><p class="chart-subtitle">Each point is a job posting (colored by level)</p></div><div class="chart-container tall"><canvas id="ch-scatter"></canvas></div></div>
+            <div class="chart-card"><div class="chart-header"><h3 class="chart-title">Posting Trends</h3><p class="chart-subtitle">Job postings per month</p></div><div class="chart-container"><canvas id="ch-trend"></canvas></div></div>
+            <div class="chart-card"><div class="chart-header"><h3 class="chart-title">Employment Type Mix</h3><p class="chart-subtitle">Contract vs full-time distribution</p></div><div class="chart-container"><canvas id="ch-emptype"></canvas></div></div>
+            <div class="chart-card"><div class="chart-header"><h3 class="chart-title">Skill Combination Analysis</h3><p class="chart-subtitle">Most frequently co-occurring skill pairs</p></div><div class="chart-container"><canvas id="ch-combos"></canvas></div></div>
+            <div class="chart-card"><div class="chart-header"><h3 class="chart-title">Salary by Job Title</h3><p class="chart-subtitle">Average salary per role</p></div><div class="chart-container"><canvas id="ch-title"></canvas></div></div>
+            <div class="chart-card"><div class="chart-header"><h3 class="chart-title">Skill Salary Premium</h3><p class="chart-subtitle">Avg salary of jobs requiring each skill vs overall mean</p></div><div class="chart-container"><canvas id="ch-premium"></canvas></div></div>
         </div>
 
-        <!-- ================= TAB 4: RESUME MATCH & ESTIMATION ================= -->
-        <div id="view-ml" class="tab-view fade-in" style="display: none;">
-            <div class="matcher-section">
-                <h3 class="matcher-title">Interactive Resume Matcher & ML Salary Estimator</h3>
-                <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 5px;">Paste your resume text below to run natural language keyword parsing against the SQLite job market database. The interactive interface uses our Multiple Linear Regression model weights to calculate your market value and conduct a gap skills analysis.</p>
-                
-                <div class="matcher-grid">
-                    <div class="matcher-form">
-                        <div class="form-group">
-                            <label for="resume-input">Resume Text / Bio</label>
-                            <textarea id="resume-input" class="form-control" placeholder="Paste your resume content here... E.g. 'I am a data analyst skilled in SQL, Python, Excel and Tableau.'"></textarea>
-                        </div>
-                        <div class="form-group">
-                            <label for="experience-input">Years of Analytics Experience</label>
-                            <input type="number" id="experience-input" class="form-control" min="0" max="30" value="1">
-                        </div>
-                        <button class="btn btn-primary" id="btn-match" style="padding: 12px; justify-content: center;">
-                            <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16" style="margin-right: 5px;">
-                                <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/>
-                            </svg>
-                            Analyze Resume & Predict Value
-                        </button>
-                    </div>
-                    
-                    <div class="matcher-results" id="matcher-results-panel">
-                        <div class="results-grid">
-                            <div class="result-kpi">
-                                <div class="result-kpi-label">Market Fit Score</div>
-                                <div class="result-kpi-value green" id="match-score">0%</div>
-                            </div>
-                            <div class="result-kpi">
-                                <div class="result-kpi-label">Estimated Value</div>
-                                <div class="result-kpi-value blue" id="predicted-salary">$0</div>
-                            </div>
-                        </div>
-                        <div class="gap-analysis">
-                            <h4>Strategic Skill Stack Evaluation</h4>
-                            <ul class="gap-list" id="gap-skills-list">
-                                <li style="color: var(--text-secondary); font-size: 0.85rem; text-align: center; padding: 20px 0;">Paste your resume details and click analyze to calculate.</li>
-                            </ul>
-                        </div>
-                    </div>
+        <h2 class="section-title">Market Insights</h2>
+        <p class="section-sub">Observations computed from the live dataset — they update with your filters' underlying data.</p>
+        <div class="insights-grid" id="insights-grid"></div>
+
+        <h2 class="section-title">Skill Demand Forecast</h2>
+        <p class="section-sub">Baseline linear trend per skill over monthly posting counts. <strong>Estimates only.</strong></p>
+        <div class="chart-card wide">
+            <div class="chart-header"><h3 class="chart-title">Demand History vs Next-Month Estimate</h3><p class="chart-subtitle" id="forecast-sub"></p></div>
+            <div class="chart-container tall"><canvas id="ch-forecast"></canvas></div>
+            <div class="caveat" id="forecast-caveat"></div>
+        </div>
+        <div class="chart-card" style="margin-top:20px">
+            <div class="chart-header"><h3 class="chart-title">Forecast Detail</h3><p class="chart-subtitle">Per-skill trend statistics (estimates)</p></div>
+            <div id="forecast-table" style="overflow-x:auto"></div>
+        </div>
+    </div>
+
+    <!-- ================= JOB EXPLORER ================= -->
+    <div id="view-explorer" class="tab-view" style="display:none">
+        <div class="explorer-layout">
+            <div class="jobs-list-panel">
+                <div class="jobs-search-bar">
+                    <input type="text" id="job-search-input" class="form-control" placeholder="Search titles, companies, descriptions...">
+                    <select id="job-filter-location" class="form-control"><option value="">All Locations</option></select>
+                    <select id="job-filter-skill" class="form-control"><option value="">All Skills</option></select>
+                    <select id="job-filter-exp" class="form-control">
+                        <option value="">All Experience</option>
+                        <option value="Entry">Entry</option><option value="Mid">Mid</option>
+                        <option value="Senior">Senior</option><option value="Unspecified">Unspecified</option>
+                    </select>
+                </div>
+                <div class="jobs-list-container" id="jobs-list-container"></div>
+                <div class="pagination-container">
+                    <div class="pagination-info" id="jobs-pagination-info">Showing 0 of 0 jobs</div>
+                    <div class="pagination-buttons" id="jobs-pagination-buttons"></div>
+                </div>
+            </div>
+            <div class="job-detail-panel" id="job-detail-panel">
+                <div style="color:var(--text-secondary);text-align:center;padding:40px 0;">
+                    <p>Select a job posting to view full details.</p>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Application logic -->
-    <script src="app.js"></script>
+    <!-- ================= SQL PLAYGROUND ================= -->
+    <div id="view-sql" class="tab-view" style="display:none">
+        <div class="sql-layout">
+            <div class="sql-sidebar">
+                <h4 class="sql-sidebar-title">Preset Analyst Queries</h4>
+                <div class="sql-presets-list">
+                    <button class="sql-preset-btn" data-q="industry"><strong>Industry Performance</strong><br>Avg salary &amp; openings by industry</button>
+                    <button class="sql-preset-btn" data-q="skills"><strong>Skill Demand</strong><br>Top 15 skills by job count</button>
+                    <button class="sql-preset-btn" data-q="exp"><strong>Experience &amp; Salary</strong><br>Salary stats by experience level</button>
+                    <button class="sql-preset-btn" data-q="combolock"><strong>Skill Combinations</strong><br>Most frequent skill pairs</button>
+                    <button class="sql-preset-btn" data-q="monthly"><strong>Monthly Trends</strong><br>Postings grouped by month</button>
+                    <button class="sql-preset-btn" data-q="entry"><strong>Entry-Level Map</strong><br>Entry jobs by location</button>
+                </div>
+            </div>
+            <div class="sql-editor-container">
+                <div class="sql-editor-title">Interactive SQL Sandbox</div>
+                <p style="color:var(--text-secondary);font-size:.88rem;margin-top:-4px">
+                    Read-only SELECT queries on the normalized schema. Tables:
+                    <code>jobs</code>, <code>companies</code>, <code>locations</code>,
+                    <code>skills</code>, <code>job_skills</code>, <code>staged_jobs</code>.
+                    Full query pack: <code>database/analytics.sql</code></p>
+                <div class="sql-editor-wrapper">
+                    <textarea class="sql-textarea" id="sql-query-input" placeholder="-- Write a SELECT query...&#10;SELECT s.name, COUNT(*) AS jobs FROM skills s JOIN job_skills js ON s.skill_id=js.skill_id GROUP BY s.name ORDER BY jobs DESC LIMIT 10;"></textarea>
+                </div>
+                <div class="sql-actions">
+                    <button class="btn btn-primary" id="btn-run-sql">▶ Execute Query</button>
+                    <button class="btn" id="btn-export-sql-csv" style="display:none">Export CSV</button>
+                </div>
+                <div class="sql-results-container">
+                    <div class="sql-status-bar" id="sql-status">Ready. Pick a preset or write your own.</div>
+                    <div class="sql-results-panel"><table class="sql-results-table" id="sql-results-table"></table></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= RESUME ESTIMATOR ================= -->
+    <div id="view-ml" class="tab-view" style="display:none">
+        <div class="matcher-section">
+            <h3 class="matcher-title">Resume Matcher &amp; Salary Estimator</h3>
+            <p style="color:var(--text-secondary);font-size:.88rem;margin-top:5px">
+                Extracts skills from your resume text and estimates market salary using an
+                OLS regression trained on the cleaned job dataset (experience + skill premiums).</p>
+            <div class="matcher-grid">
+                <div class="matcher-form">
+                    <div class="form-group">
+                        <label for="resume-input">Resume Text / Bio</label>
+                        <textarea id="resume-input" class="form-control" placeholder="e.g. 'Data analyst experienced in SQL, Python, Excel and Tableau dashboards.'"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="experience-input">Years of Analytics Experience</label>
+                        <input type="number" id="experience-input" class="form-control" min="0" max="30" value="2">
+                    </div>
+                    <button class="btn btn-primary" id="btn-match" style="padding:12px;justify-content:center">Analyze Resume &amp; Predict Value</button>
+                </div>
+                <div class="matcher-results" id="matcher-results-panel">
+                    <div class="results-grid">
+                        <div class="result-kpi"><div class="result-kpi-label">Skill Coverage</div><div class="result-kpi-value green" id="match-score">0%</div></div>
+                        <div class="result-kpi"><div class="result-kpi-label">Estimated Value</div><div class="result-kpi-value blue" id="predicted-salary">$0</div></div>
+                    </div>
+                    <div class="gap-analysis">
+                        <h4>Skill Breakdown</h4>
+                        <ul class="gap-list" id="gap-skills-list">
+                            <li style="color:var(--text-secondary);font-size:.85rem;text-align:center;padding:20px 0">Paste resume details and click analyze.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="app.js"></script>
 </body>
 </html>

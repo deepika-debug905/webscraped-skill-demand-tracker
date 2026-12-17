@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Data artifacts (regenerable via pipeline)
+data/raw/*.csv
+data/processed/*.csv
+data/reports/
+database/*.db
+database/salary_model.json
+dashboard/salary_model.js
+dashboard/dashboard_data.js
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.pytest_cache/
